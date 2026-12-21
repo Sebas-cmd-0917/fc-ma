@@ -42,6 +42,10 @@ const canjeados = ref([...new Set([...canjesConfirmados, ...(vistaJoan || simula
 // Solo cuentan los bonos que siguen en la lista (por si Joan quita alguno)
 const usados = computed(() => canjeados.value.filter((id) => planes.some((p) => p.id === id)).length)
 const quedan = computed(() => Math.max(0, maxBonos - usados.value))
+// Cuando ya usó todos sus bonos, solo se muestran los que canjeó (con su número original)
+const visibles = computed(() =>
+  planes.map((plan, i) => ({ plan, n: i + 1 })).filter(({ plan }) => quedan.value > 0 || canjeados.value.includes(plan.id)),
+)
 function canjear(id) {
   if (canjeados.value.includes(id) || quedan.value === 0) return
   canjeados.value = [...canjeados.value, id]
@@ -69,18 +73,19 @@ function canjear(id) {
         <header class="planes__cabeza" v-aparece>
           <p class="planes__kicker">Bucaramanga · {{ vigenciaPlanes }}</p>
           <h2 class="planes__titulo">Tus<br /><em>bonos</em></h2>
-          <p class="planes__contador">
+          <p v-if="quedan > 0" class="planes__contador">
             <span>{{ quedan }}</span> {{ quedan === 1 ? 'bono te queda' : 'bonos te quedan' }}
           </p>
-          <p class="planes__intro">Aquí tienes {{ planes.length }} planes y puedes canjear {{ maxBonos }}, los que más te provoquen. Tú escoges, lo canjeas y me llega un mensaje. Cuadramos el día y yo me encargo del resto. Tu bono por un deseo es aparte y no cuenta.</p>
+          <p v-if="quedan === 0" class="planes__intro">Estos son los {{ usados }} planes que escogiste. Cuadramos el día de cada uno y yo me encargo del resto. Aquí abajo puedes guardar las fotos de cada plan.</p>
+          <p v-else class="planes__intro">Aquí tienes {{ planes.length }} planes y puedes canjear {{ maxBonos }}, los que más te provoquen. Tú escoges, lo canjeas y me llega un mensaje. Cuadramos el día y yo me encargo del resto. Tu bono por un deseo es aparte y no cuenta.</p>
         </header>
 
         <ol class="planes__lista">
           <BonoPlan
-            v-for="(plan, i) in planes"
+            v-for="({ plan, n }, i) in visibles"
             :key="plan.id"
             :plan="plan"
-            :indice="i + 1"
+            :indice="n"
             :lado="i % 2 ? 'der' : 'izq'"
             :canjeado="canjeados.includes(plan.id)"
             :agotado="!canjeados.includes(plan.id) && quedan === 0"
