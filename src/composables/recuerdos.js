@@ -8,7 +8,7 @@
 // - Cada foto tiene un `dia` (AAAA-MM-DD) que ella escoge al guardarla; con eso
 //   se arma el calendario de recuerdos.
 import { reactive } from 'vue'
-import { config } from '../data/planes.js'
+import { config, albumJoan } from '../data/planes.js'
 
 const q = new URLSearchParams(location.search)
 const deprueba = q.get('vista') === config.codigoJoan || q.has('ahora') || q.has('fecha')
@@ -57,6 +57,16 @@ function diaDe(ms) {
 // Estado reactivo compartido: grupo → lista de fotos (por día y hora)
 const grupos = reactive({})
 const ordenar = (lista) => lista.sort((a, b) => (a.dia === b.dia ? a.creada - b.creada : a.dia < b.dia ? -1 : 1))
+// Fotos fijas de Joan (vienen con la página, no se pueden borrar ni editar)
+const fijas = () => {
+  const m = {}
+  for (const f of albumJoan) {
+    if (!f.dia) continue
+    ;(m[f.grupo] ||= []).push({ ...f, texto: f.texto || '', url: f.foto, creada: 0, fija: true })
+  }
+  return m
+}
+for (const [g, lista] of Object.entries(fijas())) grupos[g] = ordenar(lista)
 const conUrl = (f) => ({ ...f, dia: f.dia || diaDe(f.creada), url: URL.createObjectURL(f.blob) })
 
 let carga
@@ -64,7 +74,7 @@ function cargarTodo() {
   if (!carga) {
     carga = tx('readonly', (s) => s.getAll())
       .then((lista) => {
-        const nuevos = {}
+        const nuevos = fijas()
         for (const f of lista) (nuevos[f.grupo] ||= []).push(conUrl(f))
         for (const g in nuevos) grupos[g] = ordenar(nuevos[g])
       })
@@ -91,6 +101,7 @@ export async function guardarFoto(grupo, { blob, texto, filtro, dia }) {
   await tx('readwrite', (s) => s.put(foto))
   await cargarTodo()
   const lista = conUrl(foto)
+  if (!grupos[grupo]) grupos[grupo] = []
   grupos[grupo] = ordenar([...(grupos[grupo] || []), lista])
   return lista
 }

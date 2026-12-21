@@ -17,7 +17,7 @@ const emit = defineEmits(['cerrar'])
 const abierta = ref(props.inicial || props.fotos[0]?.id)
 const foto = computed(() => props.fotos.find((f) => f.id === abierta.value) || null)
 const indice = computed(() => props.fotos.findIndex((f) => f.id === abierta.value))
-const lugar = computed(() => (foto.value ? props.etiqueta(foto.value.grupo) : ''))
+const lugar = computed(() => (foto.value ? foto.value.lugar || props.etiqueta(foto.value.grupo) : ''))
 const confirmarBorrar = ref(false)
 const editando = ref(false)
 const textoNuevo = ref('')
@@ -59,7 +59,7 @@ const mensaje = computed(() => {
 })
 const archivo = () => new File([foto.value.blob], nombreArchivo.value, { type: 'image/jpeg' })
 const puedeCompartir = computed(() => {
-  if (!foto.value || !navigator.canShare) return false
+  if (!foto.value?.blob || !navigator.canShare) return false
   try { return navigator.canShare({ files: [archivo()] }) } catch { return false }
 })
 
@@ -120,7 +120,7 @@ async function guardarEdicion() {
           <figcaption>
             <template v-if="!editando">
               <span class="vs__pie">{{ foto.texto || lugar }}</span>
-              <small>{{ fechaLarga(foto.dia) }}<template v-if="titulo"> · {{ lugar }}</template></small>
+              <small>{{ fechaLarga(foto.dia) }}<template v-if="titulo && foto.texto"> · {{ lugar }}</template></small>
             </template>
             <form v-else class="vs__editar" @submit.prevent="guardarEdicion">
               <input v-model="textoNuevo" type="text" maxlength="70" aria-label="Pie de foto" placeholder="Pie de foto" />
@@ -132,7 +132,11 @@ async function guardarEdicion() {
         <button v-if="fotos.length > 1" type="button" class="vs__flecha vs__flecha--der" aria-label="Foto siguiente" @click="paso(1)">›</button>
       </div>
 
-      <footer v-if="foto" class="vs__acciones">
+      <footer v-if="foto && foto.fija" class="vs__acciones">
+        <p class="vs__nota">Una foto que te guardó Joan 💜</p>
+        <a class="vs__principal" :href="foto.url" :download="nombreArchivo">Guardar en el celular</a>
+      </footer>
+      <footer v-else-if="foto" class="vs__acciones">
         <p v-if="bienvenida" class="vs__nota">¡Guardada en tus recuerdos! ✨ ¿Se la mandas a Joan?</p>
         <p v-else-if="enviada" class="vs__nota">Listo, ya le llegó a Joan 💜</p>
         <button type="button" class="vs__principal" @click="mandarAJoan">

@@ -191,3 +191,19 @@ export const planes = [
   //   escena: 'luces',
   // },
 ]
+
+// ============================================================
+//  ÁLBUM: fotos que Joan sube para que salgan en el calendario de
+//  recuerdos de Mari (en cualquier celular). Van en /public/fotos/recuerdos/.
+//  `grupo`: 'plan-<id>' si es de un bono (sale también en ese bono) o 'album'.
+//  `dia`: AAAA-MM-DD. Si está vacío, la foto no se muestra todavía.
+// ============================================================
+export const albumJoan = [
+  { id: 'j-oxxo', foto: 'fotos/recuerdos/oxxo.webp', dia: '2026-12-14', lugar: 'El Oxxo', texto: 'El día que llegaste', grupo: 'album' },
+  { id: 'j-san-alonso', foto: 'fotos/recuerdos/san-alonso.webp', dia: '', lugar: 'Dulces Travesuras · San Alonso', texto: 'El día del partido', grupo: 'album' },
+  { id: 'j-mirador-1', foto: 'fotos/recuerdos/mirador-1.webp', dia: '2026-12-18', lugar: 'Mirador del aeropuerto · Girón', grupo: 'album' },
+  { id: 'j-mirador-2', foto: 'fotos/recuerdos/mirador-2.webp', dia: '2026-12-18', lugar: 'Mirador del aeropuerto · Girón', grupo: 'album' },
+  { id: 'j-mesa-1', foto: 'fotos/recuerdos/mesa-1.webp', dia: '2026-12-20', lugar: 'Mesa de los Santos', grupo: 'plan-5' },
+  { id: 'j-mesa-2', foto: 'fotos/recuerdos/mesa-2.webp', dia: '2026-12-20', lugar: 'Mesa de los Santos', grupo: 'plan-5' },
+  { id: 'j-mesa-3', foto: 'fotos/recuerdos/mesa-3.webp', dia: '2026-12-20', lugar: 'Mesa de los Santos', grupo: 'plan-5' },
+]

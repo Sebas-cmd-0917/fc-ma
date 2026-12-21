@@ -12,7 +12,8 @@ const props = defineProps({
 
 const grupos = usarRecuerdos()
 const fotos = computed(() => grupos[props.grupo] || [])
-const quedan = computed(() => MAX_FOTOS - fotos.value.length)
+const propias = computed(() => fotos.value.filter((f) => !f.fija).length)
+const quedan = computed(() => MAX_FOTOS - propias.value)
 
 // ---- Agregar: se pueden escoger varias y se editan una por una ----
 const entrada = ref(null)
@@ -57,7 +58,7 @@ function abrir(id, nueva = false) { visor.value = { id, nueva } }
   <section class="rc">
     <header class="rc__cabeza">
       <h4 class="rc__titulo">Recuerdos</h4>
-      <span v-if="fotos.length" class="rc__cuenta">{{ fotos.length }} / {{ MAX_FOTOS }}</span>
+      <span v-if="fotos.length" class="rc__cuenta">{{ propias }} / {{ MAX_FOTOS }}</span>
     </header>
 
     <ul v-if="fotos.length" class="rc__grilla">
